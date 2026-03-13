@@ -1,0 +1,1570 @@
+<?php
+    session_start();
+    $userName = isset($_SESSION['fullname']) ? $_SESSION['fullname'] : 'Guest User';
+    $userEmail = isset($_SESSION['email']) ? $_SESSION['email'] : 'guest@email.com';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Facilities</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .facility-card {
+            transition: transform 0.3s;
+        }
+        .facility-card:hover {
+            transform: translateY(-5px);
+        }
+        .contact-form {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .header-buttons {
+            margin-left: auto;
+        }
+        /* Location Section Styles */
+        .location-details p {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .location-details i {
+            color: #007bff;
+            font-size: 1.2em;
+            width: 25px;
+        }
+        .map-container {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .map-container iframe {
+            transition: transform 0.3s ease;
+        }
+        .map-container:hover iframe {
+            transform: scale(1.02);
+        }
+        .menu-icon:hover #profileDropdown, .menu-icon.active #profileDropdown {
+            display: block !important;
+        }
+        .menu-icon #profileDropdown {
+            display: none;
+            animation: fadeIn 0.2s;
+        }
+        .menu-icon.open #profileDropdown {
+            display: block !important;
+        }
+        .language-option {
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 5px;
+            margin-right: 4px;
+            font-size: 0.95em;
+        }
+        .language-option.active, .language-option:hover {
+            background: #007bff;
+            color: #fff;
+        }
+        .theme-option {
+            margin-right: 10px;
+        }
+        .social-media a {
+            color: #333;
+            font-size: 1.2em;
+            margin-right: 8px;
+            transition: color 0.2s;
+        }
+        .social-media a:hover {
+            color: #007bff;
+        }
+        .logout-btn {
+            display: block;
+            text-align: center;
+            font-weight: 500;
+            padding: 8px 0;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .logout-btn:hover {
+            background: #f8d7da;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body.dark-theme {
+            background: #18191a !important;
+            color: #e4e6eb !important;
+        }
+        body.dark-theme .navbar, body.dark-theme .footer, body.dark-theme .bg-dark {
+            background: #242526 !important;
+            color: #e4e6eb !important;
+        }
+        body.dark-theme .card, body.dark-theme .facility-card, body.dark-theme .contact-form, body.dark-theme .modal-content {
+            background: #242526 !important;
+            color: #e4e6eb !important;
+            border-color: #333 !important;
+        }
+        body.dark-theme .form-control, body.dark-theme .form-select {
+            background: #18191a !important;
+            color: #e4e6eb !important;
+            border-color: #333 !important;
+        }
+        body.dark-theme .btn-primary {
+            background: #3a3b3c !important;
+            border-color: #3a3b3c !important;
+        }
+        body.dark-theme .btn-outline-light {
+            color: #e4e6eb !important;
+            border-color: #e4e6eb !important;
+        }
+        body.dark-theme .bg-light {
+            background: #242526 !important;
+        }
+        body.dark-theme .modal-content {
+            background: #242526 !important;
+        }
+        body.dark-theme .alert {
+            background: #333 !important;
+            color: #e4e6eb !important;
+            border-color: #444 !important;
+        }
+        body.dark-theme .profile-dropdown {
+            background: #242526 !important;
+            color: #e4e6eb !important;
+        }
+        body.dark-theme .profile-dropdown .section {
+            border-bottom: 1px solid #333 !important;
+        }
+        body.dark-theme .language-option.active, body.dark-theme .language-option:hover {
+            background: #007bff !important;
+            color: #fff !important;
+        }
+        body.dark-theme .logout-btn:hover {
+            background: #a94442 !important;
+        }
+        .menu-icon i {
+            color: #fff !important;
+        }
+        .booking-section {
+            background: transparent;
+            padding: 40px 0;
+            border-radius: 15px;
+        }
+        .building-visualization {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .floor-plan {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .room-block {
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .room-block:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.2);
+        }
+        body.dark-theme .booking-section {
+            background: transparent;
+        }
+        body.dark-theme .building-visualization {
+            background: rgba(40, 40, 40, 0.3);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        body.dark-theme .floor-plan {
+            background: rgba(30, 30, 30, 0.2);
+        }
+        body.dark-theme .room-block {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        body.dark-theme .room-block:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .rtl {
+            display: none;
+        }
+        .rtl .navbar-nav {
+            display: none;
+        }
+        .rtl .me-auto {
+            display: none;
+        }
+        .rtl .header-buttons {
+            display: none;
+        }
+        .rtl .card {
+            display: none;
+        }
+        .rtl .form-check {
+            display: none;
+        }
+        .rtl .form-check-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">faraya village club</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#facilities">Facilities</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#rooms">Book Room</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#dining">Dining</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                </ul>
+                <div class="header-buttons">
+                    <a href="login.html" class="btn btn-primary me-2" data-translate="login">Login</a>
+                    <a href="signup.html" class="btn btn-outline-light" data-translate="signup">Sign Up</a>
+                    <div class="menu-icon ms-3" id="menuIcon" style="display: inline-block; position: relative; cursor: pointer;">
+                        <i class="fas fa-bars fa-lg"></i>
+                        <div class="profile-dropdown" id="profileDropdown" style="display: none; position: absolute; right: 0; top: 40px; background: #fff; color: #333; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); min-width: 250px; z-index: 1000;">
+                            <div class="section p-3 border-bottom">
+                                <div class="user-info text-center">
+                                    <img src="https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y" alt="Profile" id="profileImage" style="width: 60px; height: 60px; border-radius: 50%; margin-bottom: 10px;" />
+                                    <form id="profileForm" action="../back-end/get_session.php" method="POST">
+                                        <h5 id="userName">Guest User</h5>
+                                        <p id="userEmail">guest@email.com</p>
+                                        <input type="hidden" name="action" value="get_session">
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="section p-3">
+                                <h6 class="mb-2">Theme</h6>
+                                <div class="theme-options mb-3">
+                                    <label class="theme-option me-2">
+                                        <input type="radio" name="theme" value="light" checked />
+                                        <span>Light</span>
+                                    </label>
+                                    <label class="theme-option">
+                                        <input type="radio" name="theme" value="dark" />
+                                        <span>Dark</span>
+                                    </label>
+                                </div>
+                                <h6 class="mb-2">Social Media</h6>
+                                <div class="social-media">
+                                    <a href="#" target="_blank" class="me-2"><i class="fab fa-instagram"></i></a>
+                                    <a href="#" target="_blank"><i class="fab fa-facebook"></i></a>
+                                </div>
+                            </div>
+                            <div class="section p-3">
+                                <a href="#" class="logout-btn text-danger" id="logoutBtn" data-translate="logout" style="text-decoration: none;">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="bg-dark text-white py-5">
+        <div class="container">
+            <h1 data-translate="welcome">Welcome to Luxury Hotel</h1>
+            <p class="lead" data-translate="experience">Experience the ultimate comfort and luxury</p>
+        </div>
+    </div>
+
+    <!-- Facilities Section -->
+    <section id="facilities" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-4" data-translate="ourFacilities">Our Facilities</h2>
+            <div class="row g-4">
+                <!-- Spa & Wellness -->
+                <div class="col-md-4">
+                    <div class="card facility-card h-100">
+                        <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="card-img-top" alt="Spa" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">Spa & Wellness</h5>
+                            <p class="card-text">Indulge in our premium spa services including massage sessions and wellness treatments.</p>
+                            <p class="text-muted">Starting from $50/person</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Fitness Center -->
+                <div class="col-md-4">
+                    <div class="card facility-card h-100">
+                        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="card-img-top" alt="Gym" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">Fitness Center</h5>
+                            <p class="card-text">State-of-the-art equipment and professional trainers for your workout needs.</p>
+                            <p class="text-muted">Starting from $15/person</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Swimming Pool -->
+                <div class="col-md-4">
+                    <div class="card facility-card h-100">
+                        <img src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="card-img-top" alt="Pool" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">Swimming Pool</h5>
+                            <p class="card-text">Enjoy our indoor and outdoor swimming pools with stunning views.</p>
+                            <p class="text-muted">Starting from $20/person</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Breakfast Buffet -->
+                <div class="col-md-4">
+                    <div class="card facility-card h-100">
+                        <img src="https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="card-img-top" alt="Breakfast" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">Breakfast Buffet</h5>
+                            <p class="card-text">Start your day with our extensive breakfast buffet featuring local and international cuisine.</p>
+                            <p class="text-muted">$25/person/day</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Dinner Buffet -->
+                <div class="col-md-4">
+                    <div class="card facility-card h-100">
+                        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="card-img-top" alt="Dinner" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">Dinner Buffet</h5>
+                            <p class="card-text">Experience our gourmet dinner buffet with a wide selection of dishes.</p>
+                            <p class="text-muted">$35/person/day</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Massage Services -->
+                <div class="col-md-4">
+                    <div class="card facility-card h-100">
+                        <img src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="card-img-top" alt="Massage" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">Massage Services</h5>
+                            <p class="card-text">Relax with our professional massage services tailored to your needs.</p>
+                            <p class="text-muted">Starting from $40/person</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Room Booking Section -->
+    <section id="rooms" class="py-5 booking-section">
+        <div class="container">
+            <h2 class="text-center mb-4" data-translate="bookYourRoom">Book Your Room</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <form id="bookingForm" action="../back-end/book_room.php" method="POST">
+                        <div class="mb-3">
+                            <label for="check-in" class="form-label" data-translate="checkIn">Check-in Date</label>
+                            <input type="date" class="form-control" id="check-in" name="check-in" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="check-out" class="form-label" data-translate="checkOut">Check-out Date</label>
+                            <input type="date" class="form-control" id="check-out" name="check-out" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="number-of-rooms" class="form-label" data-translate="numberOfRooms">Number of Rooms</label>
+                            <input type="number" class="form-control" id="number-of-rooms" name="number-of-rooms" min="1" value="1" onchange="updatePrice()" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="number-of-persons" class="form-label" data-translate="numberOfPersons">Number of Persons</label>
+                            <input type="number" class="form-control" id="number-of-persons" name="number-of-persons" min="1" value="1" onchange="updatePrice()" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="room-type" class="form-label" data-translate="roomType">Room Type</label>
+                            <select class="form-select" id="room-type" name="room-type" required onchange="updatePrice(); renderRooms();">
+                                <option value="standard">Standard Room - $100/night</option>
+                                <option value="deluxe">Deluxe Room - $150/night</option>
+                                <option value="suite">Suite - $250/night</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="selected_rooms" class="form-label" data-translate="selectedRooms">Selected Room Numbers</label>
+                            <input type="text" class="form-control" id="selected_rooms" name="selected_rooms" readonly required>
+                            <small class="text-muted">Please select rooms from the floor plan below (Select <span id="rooms-to-select">1</span> room(s))</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" data-translate="additionalFacilities">Additional Facilities</label>
+                            <div class="form-check">
+                                <input class="form-check-input facility-check" type="checkbox" value="pool" id="pool" name="facilities[]" onchange="updatePrice()">
+                                <label class="form-check-label" for="pool">Swimming Pool Access ($20/person)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input facility-check" type="checkbox" value="gym" id="gym" name="facilities[]" onchange="updatePrice()">
+                                <label class="form-check-label" for="gym">Gym Access ($15/person)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input facility-check" type="checkbox" value="spa" id="spa" name="facilities[]" onchange="updatePrice()">
+                                <label class="form-check-label" for="spa">Spa Session ($50/person)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input facility-check" type="checkbox" value="massage" id="massage" name="facilities[]" onchange="updatePrice()">
+                                <label class="form-check-label" for="massage">Massage Session ($40/person)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input facility-check" type="checkbox" value="breakfast" id="breakfast" name="facilities[]" onchange="updatePrice()">
+                                <label class="form-check-label" for="breakfast">Breakfast Buffet ($25/person/day)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input facility-check" type="checkbox" value="dinner" id="dinner" name="facilities[]" onchange="updatePrice()">
+                                <label class="form-check-label" for="dinner">Dinner Buffet ($35/person/day)</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Price Summary</h5>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Total Price:</span>
+                                        <span id="totalPrice" class="fw-bold">$0.00</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Required Deposit (50%):</span>
+                                        <span id="depositAmount" class="fw-bold text-primary">$0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="showBookingConfirmation()" data-requires-login="true" data-translate="bookNow">Book Now</button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <div class="building-visualization" style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <h4 class="text-center mb-4">Hotel Floor Plan</h4>
+                        <div id="floor-plan" class="floor-plan" style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px;">
+                            <script>
+                                // Room types and their properties
+                                const roomTypes = {
+                                    standard: { color: '#6c757d', hoverColor: '#5a6268', textColor: '#ffffff' },
+                                    deluxe: { color: '#9c27b0', hoverColor: '#7b1fa2', textColor: '#ffffff' },
+                                    suite: { color: '#007bff', hoverColor: '#0056b3', textColor: '#ffffff' }
+                                };
+
+                                // Function to determine room type based on room number
+                                function getRoomType(roomNumber) {
+                                    // First floor (rooms 1-10) - Premium floor
+                                    if (roomNumber <= 10) {
+                                        // 4 suites, 4 deluxe, 2 standard
+                                        if (roomNumber <= 4) return 'suite';
+                                        if (roomNumber <= 8) return 'deluxe';
+                                        return 'standard';
+                                    }
+                                    
+                                    // Second floor (rooms 11-20) - Premium floor
+                                    if (roomNumber <= 20) {
+                                        // 3 suites, 5 deluxe, 2 standard
+                                        if (roomNumber <= 13) return 'suite';
+                                        if (roomNumber <= 18) return 'deluxe';
+                                        return 'standard';
+                                    }
+                                    
+                                    // Third floor (rooms 21-30) - Mid-range floor
+                                    if (roomNumber <= 30) {
+                                        // 2 suites, 4 deluxe, 4 standard
+                                        if (roomNumber <= 22) return 'suite';
+                                        if (roomNumber <= 26) return 'deluxe';
+                                        return 'standard';
+                                    }
+                                    
+                                    // Fourth floor (rooms 31-40) - Mid-range floor
+                                    if (roomNumber <= 40) {
+                                        // 2 suites, 3 deluxe, 5 standard
+                                        if (roomNumber <= 32) return 'suite';
+                                        if (roomNumber <= 35) return 'deluxe';
+                                        return 'standard';
+                                    }
+                                    
+                                    // Fifth floor (rooms 41-50) - Standard floor
+                                    if (roomNumber <= 50) {
+                                        // 1 suite, 3 deluxe, 6 standard
+                                        if (roomNumber <= 41) return 'suite';
+                                        if (roomNumber <= 44) return 'deluxe';
+                                        return 'standard';
+                                    }
+                                    
+                                    // Sixth floor (rooms 51-60) - Standard floor
+                                    if (roomNumber <= 60) {
+                                        // 1 suite, 2 deluxe, 7 standard
+                                        if (roomNumber <= 51) return 'suite';
+                                        if (roomNumber <= 53) return 'deluxe';
+                                        return 'standard';
+                                    }
+                                    
+                                    // Seventh floor (rooms 61-70) - Standard floor
+                                    if (roomNumber <= 70) {
+                                        // 1 suite, 2 deluxe, 7 standard
+                                        if (roomNumber <= 61) return 'suite';
+                                        if (roomNumber <= 63) return 'deluxe';
+                                        return 'standard';
+                                    }
+                                }
+
+                                // Available rooms with fixed types
+                                const rooms = Array.from({length: 70}, (_, i) => {
+                                    const roomNumber = i + 1;
+                                    return {
+                                        number: roomNumber,
+                                        type: getRoomType(roomNumber),
+                                        isBooked: false
+                                    };
+                                });
+
+                                // Set to store selected rooms
+                                const selectedRooms = new Set();
+
+                                // Function to render rooms
+                                function renderRooms() {
+                                    const selectedType = document.getElementById('room-type').value;
+                                    const numberOfRooms = parseInt(document.getElementById('number-of-rooms').value) || 1;
+                                    const floorPlan = document.getElementById('floor-plan');
+                                    floorPlan.innerHTML = ''; // Clear existing rooms
+
+                                    // Always show all rooms
+                                    rooms.forEach(room => {
+                                        const isSelected = selectedRooms.has(room.number);
+                                        const roomBlock = document.createElement('div');
+                                        roomBlock.className = 'room-block';
+                                        
+                                        // Determine room color based on status
+                                        let backgroundColor;
+                                        if (room.isBooked && !isSelected) {
+                                            backgroundColor = '#dc3545'; // Red for booked rooms
+                                        } else if (isSelected) {
+                                            backgroundColor = '#28a745'; // Green for selected rooms
+                                        } else {
+                                            backgroundColor = roomTypes[room.type].color;
+                                        }
+
+                                        roomBlock.style.cssText = `
+                                            background: ${backgroundColor};
+                                            color: ${isSelected ? '#ffffff' : roomTypes[room.type].textColor};
+                                            border: 2px solid ${isSelected ? '#28a745' : '#dee2e6'};
+                                            padding: 10px;
+                                            text-align: center;
+                                            font-size: 12px;
+                                            cursor: ${room.isBooked && !isSelected ? 'not-allowed' : 'pointer'};
+                                            transition: all 0.3s ease;
+                                            border-radius: 5px;
+                                            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                                            opacity: ${room.isBooked && !isSelected ? '0.7' : '1'};
+                                            position: relative;
+                                        `;
+
+                                        // Add room type indicator
+                                        const typeIndicator = document.createElement('div');
+                                        typeIndicator.style.cssText = `
+                                            position: absolute;
+                                            top: 2px;
+                                            right: 2px;
+                                            width: 8px;
+                                            height: 8px;
+                                            border-radius: 50%;
+                                            background: ${roomTypes[room.type].color};
+                                            border: 1px solid white;
+                                        `;
+                                        roomBlock.appendChild(typeIndicator);
+
+                                        // Add booking details tooltip if room is booked
+                                        if (room.isBooked && room.bookingDetails) {
+                                            roomBlock.title = `Booked from ${room.bookingDetails.checkIn} to ${room.bookingDetails.checkOut}`;
+                                        }
+
+                                        roomBlock.innerHTML += `
+                                            <div style="font-weight: bold;">Room ${room.number}</div>
+                                            <small>${room.type.charAt(0).toUpperCase() + room.type.slice(1)}</small>
+                                            ${isSelected ? '<div class="mt-1"><small class="text-white">Selected</small></div>' : ''}
+                                            ${room.isBooked && !isSelected ? '<div class="mt-1"><small class="text-white">Booked</small></div>' : ''}
+                                        `;
+                                        
+                                        if (!room.isBooked || isSelected) {
+                                            roomBlock.onclick = (e) => toggleRoomSelection(room.number, e);
+                                        }
+                                        
+                                        floorPlan.appendChild(roomBlock);
+                                    });
+                                }
+
+                                // Function to toggle room selection
+                                function toggleRoomSelection(roomNumber, event) {
+                                    const room = rooms[roomNumber - 1];
+                                    
+                                    // Don't allow selection of booked rooms
+                                    if (room.isBooked) {
+                                        return;
+                                    }
+
+                                    const numberOfRooms = parseInt(document.getElementById('number-of-rooms').value) || 1;
+                                    
+                                    if (selectedRooms.has(roomNumber)) {
+                                        // Deselect room
+                                        selectedRooms.delete(roomNumber);
+                                        room.isSelected = false;
+                                    } else {
+                                        // Check if we can select more rooms
+                                        if (selectedRooms.size < numberOfRooms) {
+                                            selectedRooms.add(roomNumber);
+                                            room.isSelected = true;
+                                        } else {
+                                            showNotification(`You can only select ${numberOfRooms} room(s)`, 'warning');
+                                            return;
+                                        }
+                                    }
+                                    
+                                    // Update selected rooms input
+                                    document.getElementById('selected_rooms').value = Array.from(selectedRooms).sort((a, b) => a - b).join(', ');
+                                    
+                                    // Update price calculation
+                                    updatePrice();
+                                    
+                                    // Re-render to show changes
+                                    renderRooms();
+                                }
+
+                                // Function to check room availability
+                                async function checkRoomAvailability() {
+                                    const checkIn = document.getElementById('check-in').value;
+                                    const checkOut = document.getElementById('check-out').value;
+
+                                    if (!checkIn || !checkOut) {
+                                        return;
+                                    }
+
+                                    try {
+                                        // Send both check-in and check-out dates to check availability
+                                        const response = await fetch(`../back-end/check_room_availability.php?check_in=${checkIn}&check_out=${checkOut}`);
+                                        const data = await response.json();
+
+                                        if (data.success) {
+                                            // Reset all rooms to not booked
+                                            rooms.forEach(room => {
+                                                room.isBooked = false;
+                                                room.bookingDetails = null;
+                                            });
+                                            
+                                            // Mark rooms as booked based on response
+                                            if (data.booked_rooms && data.booked_rooms.length > 0) {
+                                                data.booked_rooms.forEach(booking => {
+                                                    const room = rooms.find(r => r.number === parseInt(booking.room_number));
+                                                    if (room) {
+                                                        room.isBooked = true;
+                                                        room.bookingDetails = {
+                                                            checkIn: booking.check_in,
+                                                            checkOut: booking.check_out
+                                                        };
+                                                    }
+                                                });
+                                            }
+
+                                            // Re-render rooms to show availability
+                                            renderRooms();
+                                        }
+                                    } catch (error) {
+                                        console.error('Error:', error);
+                                    }
+                                }
+
+                                // Function to confirm booking
+                                function confirmBooking() {
+                                    const form = document.getElementById('bookingForm');
+                                    const selectedRoomsInput = document.getElementById('selected_rooms');
+                                    
+                                    // Check if rooms are selected
+                                    if (!selectedRoomsInput.value) {
+                                        showNotification('Please select at least one room', 'warning');
+                                        return;
+                                    }
+
+                                    const formData = new FormData(form);
+                                    
+                                    // Add all necessary booking data
+                                    formData.append('total_price', document.getElementById('totalPrice').textContent.replace('$', ''));
+                                    formData.append('deposit_amount', document.getElementById('depositAmount').textContent.replace('$', ''));
+                                    
+                                    // Get selected facilities
+                                    const selectedFacilities = [];
+                                    document.querySelectorAll('.facility-check:checked').forEach(checkbox => {
+                                        selectedFacilities.push(checkbox.value);
+                                    });
+                                    formData.append('facilities', JSON.stringify(selectedFacilities));
+
+                                    // Ensure selected_rooms is properly set
+                                    formData.set('selected_rooms', selectedRoomsInput.value);
+
+                                    // Show loading state
+                                    const submitButton = document.querySelector('#bookingConfirmationModal .btn-primary');
+                                    const originalText = submitButton.innerHTML;
+                                    submitButton.disabled = true;
+                                    submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+
+                                    fetch('../back-end/book_room.php', {
+                                        method: 'POST',
+                                        body: formData
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.success) {
+                                            showNotification('Booking submitted successfully! Please visit the reception desk to complete your payment.', 'success');
+                                            
+                                            // Close modal and reset forms
+                                            bootstrap.Modal.getInstance(document.getElementById('bookingConfirmationModal')).hide();
+                                            form.reset();
+                                            selectedRooms.clear();
+                                            document.getElementById('selected_rooms').value = '';
+                                            updatePrice();
+                                            renderRooms();
+                                        } else {
+                                            showNotification(data.message || 'Error submitting booking', 'danger');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Booking error:', error);
+                                        showNotification('Error submitting booking: ' + error.message, 'danger');
+                                    })
+                                    .finally(() => {
+                                        // Reset button state
+                                        submitButton.disabled = false;
+                                        submitButton.innerHTML = originalText;
+                                    });
+                                }
+
+                                // Add event listeners for date changes
+                                document.getElementById('check-in').addEventListener('change', checkRoomAvailability);
+                                document.getElementById('check-out').addEventListener('change', checkRoomAvailability);
+
+                                // Add event listeners for room type and number changes
+                                document.getElementById('room-type').addEventListener('change', () => {
+                                    // Only filter by room type if selecting single room
+                                    const numberOfRooms = parseInt(document.getElementById('number-of-rooms').value) || 1;
+                                    if (numberOfRooms === 1) {
+                                        renderRooms();
+                                    }
+                                });
+
+                                document.getElementById('number-of-rooms').addEventListener('change', () => {
+                                    // Clear selected rooms if number of rooms is reduced
+                                    const numberOfRooms = parseInt(document.getElementById('number-of-rooms').value) || 1;
+                                    if (selectedRooms.size > numberOfRooms) {
+                                        selectedRooms.clear();
+                                        document.getElementById('selected_rooms').value = '';
+                                    }
+                                    renderRooms();
+                                });
+
+                                // Function to update rooms to select display
+                                function updateRoomsToSelect() {
+                                    const numberOfRooms = parseInt(document.getElementById('number-of-rooms').value) || 1;
+                                    document.getElementById('rooms-to-select').textContent = numberOfRooms;
+                                }
+
+                                // Call initialization when the page loads
+                                document.addEventListener('DOMContentLoaded', () => {
+                                    renderRooms();
+                                    updateRoomsToSelect();
+                                });
+
+                                // Booking date validation
+                                // Set minimum date for check-in to today
+                                const checkInInput = document.getElementById('check-in');
+                                const checkOutInput = document.getElementById('check-out');
+                                if (checkInInput && checkOutInput) {
+                                    const today = new Date().toISOString().split('T')[0];
+                                    checkInInput.min = today;
+                                    checkOutInput.min = today;
+                                    checkOutInput.disabled = true;
+
+                                    checkInInput.addEventListener('change', function () {
+                                        if (!this.value) {
+                                            checkOutInput.disabled = true;
+                                            checkOutInput.value = '';
+                                            return;
+                                        }
+                                        const checkInDate = new Date(this.value);
+                                        const nextDay = new Date(checkInDate);
+                                        nextDay.setDate(checkInDate.getDate() + 1);
+                                        checkOutInput.min = nextDay.toISOString().split('T')[0];
+                                        checkOutInput.disabled = false;
+                                        if (checkOutInput.value && new Date(checkOutInput.value) <= checkInDate) {
+                                            checkOutInput.value = '';
+                                        }
+                                    });
+                                    checkOutInput.addEventListener('change', function () {
+                                        if (this.value && checkInInput.value) {
+                                            if (new Date(this.value) <= new Date(checkInInput.value)) {
+                                                alert('Check-out date must be after check-in date.');
+                                                this.value = '';
+                                            }
+                                        }
+                                    });
+                                }
+                            </script>
+                        </div>
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">Click on rooms to select them for booking</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Section -->
+    <section id="location" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-4" data-translate="location">Our Location</h2>
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title" data-translate="findUs">Find Us</h5>
+                            <p class="card-text" data-translate="locationDesc">
+                                Located in the heart of Faraya, our hotel offers easy access
+                                to the ski slopes and stunning mountain views.
+                            </p>
+                            <div class="location-details">
+                                <p>
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span data-translate="address">Faraya Village Club, Faraya, Lebanon</span>
+                                </p>
+                                <p>
+                                    <i class="fas fa-phone"></i>
+                                    <span data-translate="phone">+961 63 92451</span>
+                                </p>
+                                <p>
+                                    <i class="fas fa-envelope"></i>
+                                    <span data-translate="email">farayavillage@gmail.com</span>
+                                </p>
+                            </div>
+                            <div class="mt-4">
+                                <a href="https://maps.google.com/?q=Faraya+Village+Club" target="_blank" class="btn btn-primary">
+                                    <i class="fas fa-directions"></i>
+                                    <span data-translate="getDirections">Get Directions</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="map-container">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3310.123456789012!2d35.81234567890123!3d33.98765432109876!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzPCsDU5JzE1LjYiTiAzNcKwNDgnNDQuNSJF!5e0!3m2!1sen!2slb!4v1234567890123"
+                            width="100%"
+                            height="400"
+                            style="border: 0; border-radius: 10px"
+                            allowfullscreen=""
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                        ></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Confirmation Modal -->
+    <div class="modal fade" id="bookingConfirmationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Booking Confirmation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="booking-summary">
+                        <h6>Booking Summary</h6>
+                        <div class="mb-3">
+                            <strong>Selected Rooms:</strong>
+                            <span id="modalSelectedRooms"></span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Check-in:</strong>
+                            <span id="modalCheckIn"></span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Check-out:</strong>
+                            <span id="modalCheckOut"></span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Number of Persons:</strong>
+                            <span id="modalPersons"></span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Selected Facilities:</strong>
+                            <ul id="modalFacilities" class="list-unstyled"></ul>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Total Price:</strong>
+                            <span id="modalTotalPrice" class="text-primary fw-bold"></span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Required Deposit (50%):</strong>
+                            <span id="depositAmount" class="text-primary fw-bold"></span>
+                        </div>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i> Please proceed to the reception desk to complete your payment and confirm your booking.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dining Section -->
+    <section id="dining" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-4">Room Service</h2>
+            
+            <!-- Room Service Navigation -->
+            <ul class="nav nav-tabs mb-4 justify-content-center" id="roomServiceTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="food-tab" data-bs-toggle="tab" data-bs-target="#food" type="button" role="tab" aria-controls="food" aria-selected="true">Food & Beverages</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="housekeeping-tab" data-bs-toggle="tab" data-bs-target="#housekeeping" type="button" role="tab" aria-controls="housekeeping" aria-selected="false">Housekeeping</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="special-tab" data-bs-toggle="tab" data-bs-target="#special" type="button" role="tab" aria-controls="special" aria-selected="false">Special Requests</button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="roomServiceTabContent">
+                <!-- Food & Beverages Tab -->
+                <div class="tab-pane fade show active" id="food" role="tabpanel" aria-labelledby="food-tab">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Food & Beverage Service</h5>
+                                    <p class="card-text">Enjoy our 24/7 room dining service with a wide selection of delicious meals and beverages.</p>
+                                    <div class="d-grid gap-2">
+                                        <a href="menu.html" class="btn btn-primary">See the Menu</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="img-fluid rounded" alt="Room Service">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Housekeeping Tab -->
+                <div class="tab-pane fade" id="housekeeping" role="tabpanel" aria-labelledby="housekeeping-tab">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Housekeeping Services</h5>
+                                    <p class="card-text">Request housekeeping services for your room. Our staff will attend to your needs promptly.</p>
+                                    <div class="d-grid gap-2">
+                                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#housekeepingModal">
+                                            Request Housekeeping Service
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="img-fluid rounded" alt="Housekeeping">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Special Requests Tab -->
+                <div class="tab-pane fade" id="special" role="tabpanel" aria-labelledby="special-tab">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Special Requests</h5>
+                                    <form action="../back-end/special_requests.php" method="POST">
+                                        <div class="mb-3">
+                                            <label for="special-room-number" class="form-label">Room Number</label>
+                                            <input type="text" class="form-control" id="special-room-number" name="room-number" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="request-type" class="form-label">Request Type</label>
+                                            <select class="form-select" id="request-type" name="request-type" required>
+                                                <option value="">Select Request Type</option>
+                                                <option value="temperature">Room Temperature Adjustment</option>
+                                                <option value="bedding">Extra Bedding</option>
+                                                <option value="baby">Baby Crib/Child Amenities</option>
+                                                <option value="medical">Medical Assistance</option>
+                                                <option value="dietary">Special Dietary Requirements</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="request-details" class="form-label">Request Details</label>
+                                            <textarea class="form-control" id="request-details" name="details" rows="4" required></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="urgency" class="form-label">Urgency Level</label>
+                                            <select class="form-select" id="urgency" name="urgency" required>
+                                                <option value="low">Low - Can be addressed during next service</option>
+                                                <option value="medium">Medium - Within 2 hours</option>
+                                                <option value="high">High - Immediate attention needed</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="img-fluid rounded" alt="Special Requests">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-4" data-translate="contact">Contact Us</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="contact-form">
+                        <form action="../back-end/contact.php" method="POST">
+                            <div class="mb-3">
+                                <label for="name" class="form-label" data-translate="yourName">Your Name</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label" data-translate="emailAddress">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="message" class="form-label" data-translate="message">Message</label>
+                                <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" data-translate="sendMessage">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>Luxury Hotel</h5>
+                    <p>Experience the ultimate comfort and luxury</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h5>Contact Info</h5>
+                    <p>Email: farayavillage@gmail.com<br>Phone: 06392451</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button onclick="logout()" class="btn btn-outline-light">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Housekeeping Form -->
+    <div class="modal fade" id="housekeepingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Request Housekeeping Service</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="housekeepingForm">
+                        <div class="mb-3">
+                            <label class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="housekeeping-name" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" id="housekeeping-phone" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Room Number</label>
+                            <input type="text" class="form-control" id="housekeeping-room" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Services Required</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="services[]" value="Room Cleaning">
+                                <label class="form-check-label">Room Cleaning</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="services[]" value="Bed Making">
+                                <label class="form-check-label">Bed Making</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="services[]" value="Bathroom Cleaning">
+                                <label class="form-check-label">Bathroom Cleaning</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="services[]" value="Towels Replacement">
+                                <label class="form-check-label">Towels Replacement</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Preferred Time</label>
+                            <input type="time" class="form-control" id="housekeeping-time" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Additional Notes</label>
+                            <textarea class="form-control" id="housekeeping-notes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="submitHousekeeping()">Submit Request</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function updatePrice() {
+            // Room type prices per night
+            const roomTypePrices = {
+                standard: 100,
+                deluxe: 150,
+                suite: 250
+            };
+
+            // Facility prices
+            const facilityPrices = {
+                'pool': 20,    // per person
+                'gym': 15,     // per person
+                'spa': 50,     // per person
+                'massage': 40, // per person
+                'breakfast': 25, // per person per day
+                'dinner': 35    // per person per day
+            };
+
+            // Get basic booking details
+            const numberOfPersons = parseInt(document.getElementById('number-of-persons').value) || 1;
+            const checkInValue = document.getElementById('check-in').value;
+            const checkOutValue = document.getElementById('check-out').value;
+            
+            // Calculate number of nights
+            let nights = 1;
+            if (checkInValue && checkOutValue) {
+                const checkIn = new Date(checkInValue);
+                const checkOut = new Date(checkOutValue);
+                const diff = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+                nights = diff > 0 ? diff : 1;
+            }
+
+            // Get selected rooms
+            const selectedRoomsInput = document.getElementById('selected_rooms').value;
+            let selectedRoomNumbers = [];
+            if (selectedRoomsInput) {
+                selectedRoomNumbers = selectedRoomsInput.split(',').map(num => parseInt(num.trim())).filter(Boolean);
+            }
+
+            // Calculate base room price
+            let baseTotal = 0;
+            if (selectedRoomNumbers.length > 0 && typeof rooms !== 'undefined') {
+                // Calculate based on selected rooms
+                selectedRoomNumbers.forEach(roomNumber => {
+                    const room = rooms.find(r => r.number === roomNumber);
+                    if (room) {
+                        baseTotal += roomTypePrices[room.type] || 0;
+                    }
+                });
+            } else {
+                // Fallback to dropdown selection
+                const roomType = document.getElementById('room-type').value;
+                const numberOfRooms = parseInt(document.getElementById('number-of-rooms').value) || 1;
+                baseTotal = (roomTypePrices[roomType] || 0) * numberOfRooms;
+            }
+
+            // Calculate total room price (base price * nights)
+            let totalRoomPrice = baseTotal * nights;
+
+            // Calculate facilities price
+            let facilitiesTotal = 0;
+            const selectedFacilities = document.querySelectorAll('.facility-check:checked');
+            selectedFacilities.forEach(checkbox => {
+                const facilityPrice = facilityPrices[checkbox.value];
+                if (facilityPrice) {
+                    if (checkbox.value === 'breakfast' || checkbox.value === 'dinner') {
+                        // Daily facilities (breakfast and dinner) are charged per person per day
+                        facilitiesTotal += facilityPrice * numberOfPersons * nights;
+                    } else {
+                        // One-time facilities (pool, gym, spa, massage) are charged per person
+                        facilitiesTotal += facilityPrice * numberOfPersons;
+                    }
+                }
+            });
+
+            // Calculate total price
+            let totalPrice = totalRoomPrice + facilitiesTotal;
+
+            // Update price displays
+            document.getElementById('totalPrice').textContent = `$${totalPrice.toFixed(2)}`;
+            document.getElementById('depositAmount').textContent = `$${(totalPrice * 0.5).toFixed(2)}`;
+
+            // Update modal prices if modal is open
+            const modalTotalPrice = document.getElementById('modalTotalPrice');
+            const modalDepositAmount = document.getElementById('depositAmount');
+            if (modalTotalPrice) modalTotalPrice.textContent = `$${totalPrice.toFixed(2)}`;
+            if (modalDepositAmount) modalDepositAmount.textContent = `$${(totalPrice * 0.5).toFixed(2)}`;
+
+            // Update rooms to select display
+            const numberOfRooms = parseInt(document.getElementById('number-of-rooms').value) || 1;
+            document.getElementById('rooms-to-select').textContent = numberOfRooms;
+        }
+
+        // Add event listeners for all price-affecting changes
+        document.getElementById('check-in').addEventListener('change', updatePrice);
+        document.getElementById('check-out').addEventListener('change', updatePrice);
+        document.getElementById('number-of-persons').addEventListener('change', updatePrice);
+        document.getElementById('room-type').addEventListener('change', updatePrice);
+        document.getElementById('number-of-rooms').addEventListener('change', updatePrice);
+        document.querySelectorAll('.facility-check').forEach(checkbox => {
+            checkbox.addEventListener('change', updatePrice);
+        });
+
+        function showBookingConfirmation() {
+            // Validate form
+            const form = document.getElementById('bookingForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Get booking details
+            const selectedRooms = document.getElementById('selected_rooms').value;
+            const checkIn = document.getElementById('check-in').value;
+            const checkOut = document.getElementById('check-out').value;
+            const persons = document.getElementById('number-of-persons').value;
+            const facilities = Array.from(document.querySelectorAll('.facility-check:checked')).map(cb => cb.nextElementSibling.textContent);
+
+            // Update modal content
+            document.getElementById('modalSelectedRooms').textContent = selectedRooms;
+            document.getElementById('modalCheckIn').textContent = new Date(checkIn).toLocaleDateString();
+            document.getElementById('modalCheckOut').textContent = new Date(checkOut).toLocaleDateString();
+            document.getElementById('modalPersons').textContent = persons;
+
+            // Update facilities list
+            const facilitiesList = document.getElementById('modalFacilities');
+            facilitiesList.innerHTML = facilities.length ? 
+                facilities.map(f => `<li>${f}</li>`).join('') : 
+                '<li>No additional facilities selected</li>';
+
+            // Update prices
+            updatePrice();
+
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('bookingConfirmationModal'));
+            modal.show();
+        }
+
+        function confirmBooking() {
+            const form = document.getElementById('bookingForm');
+            const selectedRoomsInput = document.getElementById('selected_rooms');
+            
+            // Check if rooms are selected
+            if (!selectedRoomsInput.value) {
+                showNotification('Please select at least one room', 'warning');
+                return;
+            }
+
+            const formData = new FormData(form);
+            
+            // Add all necessary booking data
+            formData.append('total_price', document.getElementById('totalPrice').textContent.replace('$', ''));
+            formData.append('deposit_amount', document.getElementById('depositAmount').textContent.replace('$', ''));
+            
+            // Get selected facilities
+            const selectedFacilities = [];
+            document.querySelectorAll('.facility-check:checked').forEach(checkbox => {
+                selectedFacilities.push(checkbox.value);
+            });
+            formData.append('facilities', JSON.stringify(selectedFacilities));
+
+            // Ensure selected_rooms is properly set
+            formData.set('selected_rooms', selectedRoomsInput.value);
+
+            // Show loading state
+            const submitButton = document.querySelector('#bookingConfirmationModal .btn-primary');
+            const originalText = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+
+            fetch('../back-end/book_room.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Booking submitted successfully! Please visit the reception desk to complete your payment.', 'success');
+                    
+                    // Close modal and reset forms
+                    bootstrap.Modal.getInstance(document.getElementById('bookingConfirmationModal')).hide();
+                    form.reset();
+                    selectedRooms.clear();
+                    document.getElementById('selected_rooms').value = '';
+                    updatePrice();
+                    renderRooms();
+                } else {
+                    showNotification(data.message || 'Error submitting booking', 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Booking error:', error);
+                showNotification('Error submitting booking: ' + error.message, 'danger');
+            })
+            .finally(() => {
+                // Reset button state
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalText;
+            });
+        }
+
+        // Add notification function
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 5000);
+        }
+
+        // Add logout function
+        function logout() {
+            fetch('../back-end/logout.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = 'login.html';
+                    } else {
+                        showNotification('Error logging out', 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('Error logging out', 'danger');
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuIcon = document.getElementById('menuIcon');
+            const profileDropdown = document.getElementById('profileDropdown');
+            let dropdownOpen = false;
+            menuIcon.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdownOpen = !dropdownOpen;
+                if (dropdownOpen) {
+                    menuIcon.classList.add('open');
+                    profileDropdown.style.display = 'block';
+                } else {
+                    menuIcon.classList.remove('open');
+                    profileDropdown.style.display = 'none';
+                }
+            });
+            document.addEventListener('click', function(e) {
+                if (!menuIcon.contains(e.target)) {
+                    menuIcon.classList.remove('open');
+                    profileDropdown.style.display = 'none';
+                    dropdownOpen = false;
+                }
+            });
+        });
+
+        // Remove language-related functions and variables
+        document.addEventListener('DOMContentLoaded', function() {
+            // User info from data attributes
+            var userName = document.getElementById('userName').getAttribute('data-username');
+            var userEmail = document.getElementById('userEmail').getAttribute('data-useremail');
+            if (userName) document.getElementById('userName').textContent = userName;
+            if (userEmail) document.getElementById('userEmail').textContent = userEmail;
+
+            // Theme toggle
+            const themeRadios = document.querySelectorAll('input[name="theme"]');
+            
+            // Function to set theme
+            function setTheme(theme) {
+                if (theme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+                // Save theme preference
+                localStorage.setItem('theme', theme);
+            }
+
+            // Check for saved theme preference
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                setTheme(savedTheme);
+                // Update radio button
+                document.querySelector(`input[name="theme"][value="${savedTheme}"]`).checked = true;
+            }
+
+            // Add event listeners for theme changes
+            themeRadios.forEach(function(radio) {
+                radio.addEventListener('change', function() {
+                    setTheme(this.value);
+                });
+            });
+
+            // Logout button in dropdown
+            var logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logoutAndRedirect();
+                });
+            }
+        });
+
+        // Enhanced logout to always redirect to login.html
+        function logoutAndRedirect() {
+            fetch('../back-end/logout.php')
+                .then(response => response.json())
+                .then(data => {
+                    window.location.href = 'login.html';
+                })
+                .catch(error => {
+                    window.location.href = 'login.html';
+                });
+        }
+
+        // Add this to your existing JavaScript code
+        document.addEventListener('DOMContentLoaded', function() {
+            // Function to fetch session data
+            function fetchSessionData() {
+                const formData = new FormData(document.getElementById('profileForm'));
+                
+                fetch('../back-end/get_session.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('userName').textContent = data.fullname || 'Guest User';
+                        document.getElementById('userEmail').textContent = data.email || 'guest@email.com';
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+
+            // Fetch session data when page loads
+            fetchSessionData();
+        });
+
+        // Add this to your existing JavaScript code
+        function loadUserInfo() {
+            fetch('../back-end/get_user_info.php')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('User Info Data:', data);
+                    if (data.success) {
+                        // Set user information
+                        document.getElementById('housekeeping-name').value = data.user.fullname;
+                        document.getElementById('housekeeping-phone').value = data.user.phone;
+                        
+                        // We no longer populate the room dropdown, but we keep the rest of the function
+                        // for potentially loading other user info in the future if needed.
+                        
+                    } else {
+                        showNotification(data.message || 'Error loading user information', 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading user info:', error);
+                    showNotification('Error loading user information. Please try again.', 'danger');
+                });
+        }
+
+        // Update the housekeeping modal event listener
+        document.getElementById('housekeepingModal').addEventListener('show.bs.modal', function () {
+            loadUserInfo();
+        });
+
+        // Update submitHousekeeping function to be simpler
+        function submitHousekeeping() {
+            const roomNumber = document.getElementById('housekeeping-room').value.trim(); // Get value from text input and trim whitespace
+            const services = Array.from(document.querySelectorAll('input[name="services[]"]:checked')).map(cb => cb.value);
+            const preferredTime = document.getElementById('housekeeping-time').value;
+            const notes = document.getElementById('housekeeping-notes').value;
+
+            if (!roomNumber || services.length === 0 || !preferredTime) {
+                showNotification('Please fill in all required fields', 'warning');
+                return;
+            }
+
+            // No frontend check if the room is booked by the user, as per requirement
+
+            const formData = new FormData();
+            formData.append('room-number', roomNumber);
+            formData.append('services', JSON.stringify(services));
+            formData.append('preferred-time', preferredTime);
+            formData.append('notes', notes);
+
+            fetch('../back-end/housekeeping.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Housekeeping request submitted successfully!', 'success');
+                    document.getElementById('housekeepingForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('housekeepingModal')).hide();
+                } else {
+                    showNotification(data.message || 'Error submitting request', 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error submitting housekeeping request:', error);
+                showNotification('Error submitting request. Please try again.', 'danger');
+            });
+        }
+    </script>
+</body>
+</html>
+
